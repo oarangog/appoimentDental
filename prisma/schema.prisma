@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role             String    @default("PACIENTE") // PACIENTE o AUXILIAR
+  phone            String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  appointments Appointment[]
+}
+
+model Dentist {
+  id        String   @id @default(cuid())
+  name      String
+  specialty String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointments Appointment[]
+}
+
+model Appointment {
+  id           String   @id @default(cuid())
+  patientId    String
+  dentistId    String
+  date         DateTime // La fecha programada
+  time         String   // Horario específico (ej. "09:00", "14:30")
+  serviceType  String   // Revisión, Primera Vez, Limpieza, etc.
+  status       String   @default("PENDIENTE") // PENDIENTE, APROBADA, RECHAZADA
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patient      User     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  dentist      Dentist  @relation(fields: [dentistId], references: [id], onDelete: Cascade)
+}
